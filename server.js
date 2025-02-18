@@ -1,5 +1,7 @@
 const express = require("express");
 const cors = require("cors");
+const morgan = require("morgan");
+const bodyParser = require("body-parser");
 
 const app = express();
 app.use(cors());
@@ -11,12 +13,19 @@ app.listen(HTTP_PORT, () => {
   console.log("Server running on port: " + HTTP_PORT);
 });
 
+// middleware for logging
+app.use(morgan("tiny"));
+
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.json());
+
 // test endpoint
 app.get("/", (req, res) => {
   res.json({ status: "Alive" });
 });
 
 // endpoints go here
+require("./app/routes/user.server.route")(app);
 
 // default for any other request
 app.use((req, res) => {
