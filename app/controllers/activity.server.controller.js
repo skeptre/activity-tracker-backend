@@ -8,24 +8,70 @@ const workout_schema = Joi.object({
   intensity: Joi.number().min(0).max(3).required(),
 });
 
+/**
+ * * Creates a new workout with the user's id
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 500 if an unexpected error occurs
+ * @returns 201 if the workout was added successfully
+ */
 const add_new_workout = (req, res) => {
   const { error } = workout_schema.validate(req.body);
   if (error)
     return res.status(400).json({ error_message: error.details[0].message });
 
-  activityModel.addWorkout(req.body, req.user_id, (err) => {
+  activityModel.addWorkout(req.body, req.user_id, (err, id) => {
     if (err) return res.status(500).json({ error_message: err });
-    return res.status(201).json({ message: "success" });
+    return res.status(201).json({
+      message: "success",
+      workout_id: id,
+    });
   });
 };
 
+/**
+ * * Retrieves all the user's workouts
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 and the results if successful
+ */
 const get_all_workouts = (req, res) => {
-  activityModel.getAllWorkouts(req.user_id, (err, results) => {
+  let valid = true;
+
+  if (req.query.limit) {
+    if (
+      typeof req.query.limit != "number" &&
+      (req.query.limit < 0 || req.query.limit > 100)
+    ) {
+      valid = false;
+    }
+  }
+
+  if (req.query.offset) {
+    if (typeof req.query.offset != "number" && req.query.limit < 0) {
+      valid = false;
+    }
+  }
+
+  if (!valid) {
+    return res.status(400).json({ error_message: "parameters are not valid" });
+  }
+
+  activityModel.getAllWorkouts(req.user_id, req.query, (err, results) => {
     if (err) return res.status(500).json({ error_message: err });
     return res.status(200).json(results);
   });
 };
 
+/**
+ * * Retrieves a single workout
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 500 if an unexpected error occurs
+ * @returns 404 if the workout wasn't found
+ * @returns 200 and the result if successful
+ */
 const get_workout = (req, res) => {
   const workoutID = parseInt(req.params.workoutID);
 
