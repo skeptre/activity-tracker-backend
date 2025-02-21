@@ -7,13 +7,11 @@ const db = require("../../database");
  * @param {Function} done callback function
  */
 const addWorkout = (workout, user_id, done) => {
-  const currentDate = Date.now();
-
   const sql =
     "INSERT INTO workouts (workout_date, type, duration, calories_burned, intensity, user_id) VALUES (?,?,?,?,?,?)";
 
   const values = [
-    currentDate,
+    workout.workout_date,
     workout.type,
     workout.duration,
     workout.calories_burned,
@@ -76,8 +74,28 @@ const getSingleWorkout = (workout_id, done) => {
   });
 };
 
+/**
+ * * Updates a specified workout
+ * @param {Number} workout_id id of workout to be updated
+ * @param {Object} workout new workout data
+ * @param {Function} done callback function
+ */
+const updateWorkout = (workout_id, workout, done) => {
+  const sql =
+    "UPDATE workouts " +
+    "SET workout_date = ?, type = ?, duration = ?, calories_burned = ?, intensity = ? " +
+    "WHERE workout_id = ?";
+
+  const params = [...Object.values(workout), workout_id];
+
+  db.run(sql, params, function (err) {
+    return done(err);
+  });
+};
+
 module.exports = {
   addWorkout: addWorkout,
   getAllWorkouts: getAllWorkouts,
   getSingleWorkout: getSingleWorkout,
+  updateWorkout: updateWorkout,
 };

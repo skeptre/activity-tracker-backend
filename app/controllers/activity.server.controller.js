@@ -2,6 +2,7 @@ const activityModel = require("../models/activity.server.model");
 const Joi = require("joi");
 
 const workout_schema = Joi.object({
+  workout_date: Joi.number().min(0).required(),
   type: Joi.string().max(100).required(),
   duration: Joi.number().min(0).required(), // minutes
   calories_burned: Joi.number().min(0).required(),
@@ -83,8 +84,35 @@ const get_workout = (req, res) => {
   });
 };
 
+/**
+ * * Updates a workout
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 404 if the workout wasn't found
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 if the workout was updated
+ */
+const update_workout = (req, res) => {
+  const { error } = workout_schema.validate(req.body);
+  if (error) return res.status(400).json({ error_message: error.message });
+
+  const workoutID = parseInt(req.params.workoutID);
+
+  activityModel.getSingleWorkout(workoutID, (err, result) => {
+    if (err == 404)
+      return res.status(404).json({ error_message: "Workout not found" });
+    if (err) return res.status(500).json({ error_message: err });
+
+    activityModel.updateWorkout(workoutID, req.body, (err) => {
+      if (err) return res.status(500).json({ error_message: err });
+      return res.status(200).json({ message: "workout updated" });
+    });
+  });
+};
+
 module.exports = {
   add_new_workout: add_new_workout,
   get_all_workouts: get_all_workouts,
   get_workout: get_workout,
+  update_workout: update_workout,
 };
