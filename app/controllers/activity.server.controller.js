@@ -105,6 +105,29 @@ const update_workout = (req, res) => {
 };
 
 /**
+ * * Deletes a workout
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 404 if the record was not found
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 if the record was deleted
+ */
+const delete_workout = (req, res) => {
+  const workoutID = parseInt(req.params.workoutID);
+
+  activityModel.getSingleWorkout(workoutID, (err, result) => {
+    if (err == 404)
+      return res.status(404).json({ error_message: "workout not found" });
+    if (err) return res.status(500).json({ error_message: err });
+
+    activityModel.deleteWorkout(workoutID, (err) => {
+      if (err) return res.status(500).json({ error_message: err });
+      return res.status(200).json({ message: "workout deleted" });
+    });
+  });
+};
+
+/**
  * * Creates a new weight record with the user's id
  * @param {Object} req request
  * @param {Object} res response
@@ -178,7 +201,34 @@ const delete_weight = (req, res) => {
 
     activityModel.deleteWeight(weightID, (err) => {
       if (err) return res.status(500).json({ error_message: err });
-      return res.status(200).json({ message: "record deleted" });
+      return res.status(200).json({ message: "weight record deleted" });
+    });
+  });
+};
+
+/**
+ * * Updates a weight
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 404 if the workout wasn't found
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 if the workout was updated
+ */
+const update_weight = (req, res) => {
+  const { error } = weight_schema.validate(req.body);
+  if (error)
+    return res.status(400).json({ error_message: error.details[0].message });
+
+  const weightID = parseInt(req.params.weightID);
+
+  activityModel.getSingleWeight(weightID, (err, result) => {
+    if (err == 404)
+      return res.status(404).json({ error_message: "weight record not found" });
+    if (err) return res.status(500).json({ error_message: err });
+
+    activityModel.updateWeight(weightID, req.body, (err) => {
+      if (err) return res.status(500).json({ error_message: err });
+      return res.status(200).json({ message: "weight record updated" });
     });
   });
 };
@@ -202,6 +252,14 @@ const add_new_steps = (req, res) => {
   });
 };
 
+/**
+ * * Retrieves all recorded user steps
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 400 if query params are invalid
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 and the results if successful
+ */
 const get_steps_history = (req, res) => {
   if (!validateQueryParams(req))
     return res.status(400).json({ error_message: "parameters are not valid" });
@@ -242,14 +300,41 @@ const get_one_steps = (req, res) => {
 const delete_steps = (req, res) => {
   const stepsID = parseInt(req.params.stepsID);
 
-  activityModel.getSingleWeight(stepsID, (err, result) => {
+  activityModel.getSingleSteps(stepsID, (err, result) => {
     if (err == 404)
       return res.status(404).json({ error_message: "steps record not found" });
     if (err) return res.status(500).json({ error_message: err });
 
-    activityModel.deleteWeight(stepsID, (err) => {
+    activityModel.deleteSteps(stepsID, (err) => {
       if (err) return res.status(500).json({ error_message: err });
-      return res.status(200).json({ message: "record deleted" });
+      return res.status(200).json({ message: "steps record deleted" });
+    });
+  });
+};
+
+/**
+ * * Updates a steps record
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 404 if the workout wasn't found
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 if the workout was updated
+ */
+const update_steps = (req, res) => {
+  const { error } = steps_schema.validate(req.body);
+  if (error)
+    return res.status(400).json({ error_message: error.details[0].message });
+
+  const stepsID = parseInt(req.params.stepsID);
+
+  activityModel.getSingleSteps(stepsID, (err, result) => {
+    if (err == 404)
+      return res.status(404).json({ error_message: "steps record not found" });
+    if (err) return res.status(500).json({ error_message: err });
+
+    activityModel.updateSteps(stepsID, req.body, (err) => {
+      if (err) return res.status(500).json({ error_message: err });
+      return res.status(200).json({ message: "steps record updated" });
     });
   });
 };
@@ -285,12 +370,15 @@ module.exports = {
   get_all_workouts: get_all_workouts,
   get_workout: get_workout,
   update_workout: update_workout,
+  delete_workout: delete_workout,
   add_new_weight: add_new_weight,
   get_weight_history: get_weight_history,
   get_one_weight: get_one_weight,
   delete_weight: delete_weight,
+  update_weight: update_weight,
   add_new_steps: add_new_steps,
   get_steps_history: get_steps_history,
   get_one_steps: get_one_steps,
   delete_steps: delete_steps,
+  update_steps: update_steps,
 };
