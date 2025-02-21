@@ -137,10 +137,68 @@ const getSingleWeight = (weight_id, done) => {
 };
 
 const deleteWeight = (weight_id, done) => {
-  console.log(weight_id);
   const sql = "DELETE FROM weight_history WHERE weight_id = ?";
 
   db.run(sql, weight_id, function (err) {
+    if (err) return done(err);
+    return done(null);
+  });
+};
+
+const addSteps = (steps_data, user_id, done) => {
+  const sql =
+    "INSERT INTO steps_history (weight, recorded_at, user_id) VALUES (?,?,?)";
+
+  const params = [...Object.values(steps_data), user_id];
+
+  db.run(sql, params, function (err) {
+    if (err) return done(err);
+    return done(null, this.lastID);
+  });
+};
+
+const getStepsHistory = (user_id, params, done) => {
+  let sql =
+    "SELECT s.steps_id, s.step_count, s.recorded_at " +
+    "FROM steps_history s " +
+    "WHERE s.user_id = ? " +
+    "ORDER BY s.recorded_at DESC ";
+
+  if (params.limit && params.limit >= 1 && params.limit <= 30) {
+    sql += "LIMIT " + params.limit;
+  } else {
+    sql += "LIMIT 10";
+  }
+
+  if (params.offset && params.offset > 0) {
+    sql += " OFFSET " + params.offset;
+  } else {
+    sql += " OFFSET 0";
+  }
+
+  db.all(sql, user_id, function (err, rows) {
+    if (err) return done(err);
+    return done(null, rows);
+  });
+};
+
+const getSingleSteps = (steps_id, done) => {
+  const sql =
+    "SELECT s.step_count, s.recorded_at " +
+    "FROM steps_history s " +
+    "WHERE w.steps_id = ?";
+
+  db.get(sql, weight_id, function (err, row) {
+    if (err) return done(err);
+    if (!row) return done(404);
+    return done(null, row);
+  });
+};
+
+const deleteSteps = (steps_id, done) => {
+  const sql = "DELETE FROM steps_history WHERE steps_id = ?";
+
+  db.run(sql, steps_id, function (err) {
     if (err) return done(err);
     return done(null);
   });
@@ -155,4 +213,8 @@ module.exports = {
   getWeightHistory: getWeightHistory,
   getSingleWeight: getSingleWeight,
   deleteWeight: deleteWeight,
+  addSteps: addSteps,
+  getStepsHistory: getStepsHistory,
+  getSingleSteps: getSingleSteps,
+  deleteSteps: deleteSteps,
 };

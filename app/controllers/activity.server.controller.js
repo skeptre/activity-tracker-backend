@@ -14,6 +14,11 @@ const weight_schema = Joi.object({
   recorded_at: Joi.number().min(0).required(),
 });
 
+const steps_schema = Joi.object({
+  step_count: Joi.number().min(0).required(),
+  recorded_at: Joi.number().min(0).required(),
+});
+
 /**
  * * Creates a new workout with the user's id
  * @param {Object} req request
@@ -145,6 +150,53 @@ const delete_weight = (req, res) => {
   });
 };
 
+const add_new_steps = (req, res) => {
+  const { error } = steps_schema.validate(req.body);
+  if (error)
+    return res.status(400).json({ error_message: error.details[0].message });
+
+  activityModel.addSteps(req.body, req.user_id, (err, id) => {
+    if (err) return res.status(500).json({ error_message: err });
+    return res.status(201).json({ message: "success", steps_id: id });
+  });
+};
+
+const get_steps_history = (req, res) => {
+  if (!validateQueryParams(req))
+    return res.status(400).json({ error_message: "parameters are not valid" });
+
+  activityModel.getStepsHistory(req.user_id, req.query, (err, results) => {
+    if (err) return res.status(500).json({ error_message: err });
+    return res.status(200).json(results);
+  });
+};
+
+const get_one_steps = (req, res) => {
+  const stepsID = parseInt(req.params.stepsID);
+
+  activityModel.getSingleSteps(stepsID, (err, result) => {
+    if (err == 404)
+      return res.status(404).json({ error_message: "steps record not found" });
+    if (err) return res.status(500).json({ error_message: err });
+    return res.status(200).json(result);
+  });
+};
+
+const delete_steps = (req, res) => {
+  const stepsID = parseInt(req.params.stepsID);
+
+  activityModel.getSingleWeight(stepsID, (err, result) => {
+    if (err == 404)
+      return res.status(404).json({ error_message: "steps record not found" });
+    if (err) return res.status(500).json({ error_message: err });
+
+    activityModel.deleteWeight(stepsID, (err) => {
+      if (err) return res.status(500).json({ error_message: err });
+      return res.status(200).json({ message: "record deleted" });
+    });
+  });
+};
+
 const validateQueryParams = (req) => {
   let valid = true;
 
@@ -175,4 +227,8 @@ module.exports = {
   get_weight_history: get_weight_history,
   get_one_weight: get_one_weight,
   delete_weight: delete_weight,
+  add_new_steps: add_new_steps,
+  get_steps_history: get_steps_history,
+  get_one_steps: get_one_steps,
+  delete_steps: delete_steps,
 };
