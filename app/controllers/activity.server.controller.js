@@ -9,6 +9,11 @@ const workout_schema = Joi.object({
   intensity: Joi.number().min(0).max(3).required(),
 });
 
+const weight_schema = Joi.object({
+  weight: Joi.number().min(0).required(), // stored in pounds
+  recorded_at: Joi.number().min(0).required(),
+});
+
 /**
  * * Creates a new workout with the user's id
  * @param {Object} req request
@@ -38,26 +43,8 @@ const add_new_workout = (req, res) => {
  * @returns 200 and the results if successful
  */
 const get_all_workouts = (req, res) => {
-  let valid = true;
-
-  if (req.query.limit) {
-    if (
-      typeof req.query.limit != "number" &&
-      (req.query.limit < 0 || req.query.limit > 100)
-    ) {
-      valid = false;
-    }
-  }
-
-  if (req.query.offset) {
-    if (typeof req.query.offset != "number" && req.query.limit < 0) {
-      valid = false;
-    }
-  }
-
-  if (!valid) {
+  if (!validateQueryParams(req))
     return res.status(400).json({ error_message: "parameters are not valid" });
-  }
 
   activityModel.getAllWorkouts(req.user_id, req.query, (err, results) => {
     if (err) return res.status(500).json({ error_message: err });
@@ -94,7 +81,8 @@ const get_workout = (req, res) => {
  */
 const update_workout = (req, res) => {
   const { error } = workout_schema.validate(req.body);
-  if (error) return res.status(400).json({ error_message: error.message });
+  if (error)
+    return res.status(400).json({ error_message: error.details[0].message });
 
   const workoutID = parseInt(req.params.workoutID);
 
@@ -110,9 +98,81 @@ const update_workout = (req, res) => {
   });
 };
 
+const add_new_weight = (req, res) => {
+  const { error } = weight_schema.validate(req.body);
+  if (error)
+    return res.status(400).json({ error_message: error.details[0].message });
+
+  activityModel.addWeight(req.body, req.user_id, (err, id) => {
+    if (err) return res.status(500).json({ error_message: err });
+    return res.status(201).json({ message: "success", weight_id: id });
+  });
+};
+
+const get_weight_history = (req, res) => {
+  if (!validateQueryParams(req))
+    return res.status(400).json({ error_message: "parameters are not valid" });
+
+  activityModel.getWeightHistory(req.user_id, req.query, (err, results) => {
+    if (err) return res.status(500).json({ error_message: err });
+    return res.status(200).json(results);
+  });
+};
+
+const get_one_weight = (req, res) => {
+  const weightID = parseInt(req.params.weightID);
+
+  activityModel.getSingleWeight(weightID, (err, result) => {
+    if (err == 404)
+      return res.status(404).json({ error_message: "Weight record not found" });
+    if (err) return res.status(500).json({ error_message: err });
+    return res.status(200).json(result);
+  });
+};
+
+const delete_weight = (req, res) => {
+  const weightID = parseInt(req.params.weightID);
+
+  activityModel.getSingleWeight(weightID, (err, result) => {
+    if (err == 404)
+      return res.status(404).json({ error_message: "weight record not found" });
+    if (err) return res.status(500).json({ error_message: err });
+
+    activityModel.deleteWeight(weightID, (err) => {
+      if (err) return res.status(500).json({ error_message: err });
+      return res.status(200).json({ message: "record deleted" });
+    });
+  });
+};
+
+const validateQueryParams = (req) => {
+  let valid = true;
+
+  if (req.query.limit) {
+    if (
+      typeof req.query.limit != "number" &&
+      (req.query.limit < 0 || req.query.limit > 100)
+    ) {
+      valid = false;
+    }
+  }
+
+  if (req.query.offset) {
+    if (typeof req.query.offset != "number" && req.query.limit < 0) {
+      valid = false;
+    }
+  }
+
+  return valid;
+};
+
 module.exports = {
   add_new_workout: add_new_workout,
   get_all_workouts: get_all_workouts,
   get_workout: get_workout,
   update_workout: update_workout,
+  add_new_weight: add_new_weight,
+  get_weight_history: get_weight_history,
+  get_one_weight: get_one_weight,
+  delete_weight: delete_weight,
 };

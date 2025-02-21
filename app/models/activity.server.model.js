@@ -10,16 +10,9 @@ const addWorkout = (workout, user_id, done) => {
   const sql =
     "INSERT INTO workouts (workout_date, type, duration, calories_burned, intensity, user_id) VALUES (?,?,?,?,?,?)";
 
-  const values = [
-    workout.workout_date,
-    workout.type,
-    workout.duration,
-    workout.calories_burned,
-    workout.intensity,
-    user_id,
-  ];
+  const params = [...Object.values(workout), user_id];
 
-  db.run(sql, values, function (err) {
+  db.run(sql, params, function (err) {
     if (err) return done(err);
     return done(null, this.lastID);
   });
@@ -93,9 +86,73 @@ const updateWorkout = (workout_id, workout, done) => {
   });
 };
 
+const addWeight = (weight_data, user_id, done) => {
+  const sql =
+    "INSERT INTO weight_history (weight, recorded_at, user_id) VALUES (?,?,?)";
+
+  const params = [...Object.values(weight_data), user_id];
+
+  db.run(sql, params, function (err) {
+    if (err) return done(err);
+    return done(null, this.lastID);
+  });
+};
+
+const getWeightHistory = (user_id, params, done) => {
+  let sql =
+    "SELECT w.weight_id, w.weight, w.recorded_at " +
+    "FROM weight_history w " +
+    "WHERE w.user_id = ? " +
+    "ORDER BY w.recorded_at DESC ";
+
+  if (params.limit && params.limit >= 1 && params.limit <= 30) {
+    sql += "LIMIT " + params.limit;
+  } else {
+    sql += "LIMIT 10";
+  }
+
+  if (params.offset && params.offset > 0) {
+    sql += " OFFSET " + params.offset;
+  } else {
+    sql += " OFFSET 0";
+  }
+
+  db.all(sql, user_id, function (err, rows) {
+    if (err) return done(err);
+    return done(null, rows);
+  });
+};
+
+const getSingleWeight = (weight_id, done) => {
+  const sql =
+    "SELECT w.weight, w.recorded_at " +
+    "FROM weight_history w " +
+    "WHERE w.weight_id = ?";
+
+  db.get(sql, weight_id, function (err, row) {
+    if (err) return done(err);
+    if (!row) return done(404);
+    return done(null, row);
+  });
+};
+
+const deleteWeight = (weight_id, done) => {
+  console.log(weight_id);
+  const sql = "DELETE FROM weight_history WHERE weight_id = ?";
+
+  db.run(sql, weight_id, function (err) {
+    if (err) return done(err);
+    return done(null);
+  });
+};
+
 module.exports = {
   addWorkout: addWorkout,
   getAllWorkouts: getAllWorkouts,
   getSingleWorkout: getSingleWorkout,
   updateWorkout: updateWorkout,
+  addWeight: addWeight,
+  getWeightHistory: getWeightHistory,
+  getSingleWeight: getSingleWeight,
+  deleteWeight: deleteWeight,
 };

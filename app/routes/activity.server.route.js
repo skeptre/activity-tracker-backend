@@ -16,10 +16,22 @@ module.exports = function (app) {
   app
     .route("/api/activity/workouts/:workoutID")
     .get(auth.isAuthenticated, activityController.get_workout)
-    .put(activityController.update_workout);
+    .put(auth.isAuthenticated, activityController.update_workout);
 
   // todo get step history - GET {step_count, recorded_at}
   // todo add steps - POST {step_count, recorded_at}
-  // todo get weight history - GET {weight, recorded_at}
-  // todo add weight - POST {weight, recorded_at, user_id}
+
+  // * get weight history - GET {weight, recorded_at}
+  // * add weight - POST {weight, recorded_at, user_id}
+  app
+    .route("/api/activity/weight")
+    .post(auth.isAuthenticated, activityController.add_new_weight)
+    .get(auth.isAuthenticated, activityController.get_weight_history);
+
+  // * get one weight - GET
+  // * delete weight - DELETE
+  app
+    .route("/api/activity/weight/:weightID")
+    .get(auth.isAuthenticated, activityController.get_one_weight)
+    .delete(auth.isAuthenticated, activityController.delete_weight);
 };
