@@ -86,6 +86,12 @@ const updateWorkout = (workout_id, workout, done) => {
   });
 };
 
+/**
+ * * Adds a new weight recording to the database
+ * @param {Object} workout the weight data to add
+ * @param {Number} user_id the user id of the person adding the weight
+ * @param {Function} done callback function
+ */
 const addWeight = (weight_data, user_id, done) => {
   const sql =
     "INSERT INTO weight_history (weight, recorded_at, user_id) VALUES (?,?,?)";
@@ -98,6 +104,12 @@ const addWeight = (weight_data, user_id, done) => {
   });
 };
 
+/**
+ * * Gets all of the users recorded weight
+ * @param {Number} user_id the user id of the persons weight history
+ * @param {Object} params query parameters
+ * @param {Function} done callback function
+ */
 const getWeightHistory = (user_id, params, done) => {
   let sql =
     "SELECT w.weight_id, w.weight, w.recorded_at " +
@@ -123,6 +135,11 @@ const getWeightHistory = (user_id, params, done) => {
   });
 };
 
+/**
+ * * Gets a single weight record
+ * @param {Number} weight_id id of the weight record
+ * @param {Function} done callback function
+ */
 const getSingleWeight = (weight_id, done) => {
   const sql =
     "SELECT w.weight, w.recorded_at " +
@@ -136,6 +153,11 @@ const getSingleWeight = (weight_id, done) => {
   });
 };
 
+/**
+ * * Deletes a weight record with the given id
+ * @param {Number} weight_id id of the weight record
+ * @param {Function} done callback function
+ */
 const deleteWeight = (weight_id, done) => {
   const sql = "DELETE FROM weight_history WHERE weight_id = ?";
 
@@ -145,6 +167,12 @@ const deleteWeight = (weight_id, done) => {
   });
 };
 
+/**
+ * * Adds a new step count to the database
+ * @param {Object} workout the step data to add
+ * @param {Number} user_id the user id of the person adding the steps
+ * @param {Function} done callback function
+ */
 const addSteps = (steps_data, user_id, done) => {
   const sql =
     "INSERT INTO steps_history (weight, recorded_at, user_id) VALUES (?,?,?)";
@@ -157,6 +185,12 @@ const addSteps = (steps_data, user_id, done) => {
   });
 };
 
+/**
+ * * Gets the user's step history
+ * @param {Number} user_id the user id of the persons workouts
+ * @param {Object} params query parameters
+ * @param {Function} done callback function
+ */
 const getStepsHistory = (user_id, params, done) => {
   let sql =
     "SELECT s.steps_id, s.step_count, s.recorded_at " +
@@ -182,6 +216,11 @@ const getStepsHistory = (user_id, params, done) => {
   });
 };
 
+/**
+ * * Gets a single steps record
+ * @param {Number} steps_id the id of the steps record
+ * @param {Function} done callback function
+ */
 const getSingleSteps = (steps_id, done) => {
   const sql =
     "SELECT s.step_count, s.recorded_at " +
@@ -195,6 +234,11 @@ const getSingleSteps = (steps_id, done) => {
   });
 };
 
+/**
+ * * Deletes a steps record with the given id
+ * @param {Number} steps_id the id of the steps record
+ * @param {Function} done callback function
+ */
 const deleteSteps = (steps_id, done) => {
   const sql = "DELETE FROM steps_history WHERE steps_id = ?";
 

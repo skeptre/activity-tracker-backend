@@ -23,6 +23,7 @@ const steps_schema = Joi.object({
  * * Creates a new workout with the user's id
  * @param {Object} req request
  * @param {Object} res response
+ * @returns 400 if invalid body was sent
  * @returns 500 if an unexpected error occurs
  * @returns 201 if the workout was added successfully
  */
@@ -103,6 +104,14 @@ const update_workout = (req, res) => {
   });
 };
 
+/**
+ * * Creates a new weight record with the user's id
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 400 if invalid body was sent
+ * @returns 500 if an unexpected error occurs
+ * @returns 201 if the workout was added successfully
+ */
 const add_new_weight = (req, res) => {
   const { error } = weight_schema.validate(req.body);
   if (error)
@@ -114,6 +123,14 @@ const add_new_weight = (req, res) => {
   });
 };
 
+/**
+ * * Retrieves all recorded user weight's
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 400 if query params are invalid
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 and the results if successful
+ */
 const get_weight_history = (req, res) => {
   if (!validateQueryParams(req))
     return res.status(400).json({ error_message: "parameters are not valid" });
@@ -124,6 +141,14 @@ const get_weight_history = (req, res) => {
   });
 };
 
+/**
+ * * Retrieves one user recorded weight
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 404 if the record was not found
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 and the result if successful
+ */
 const get_one_weight = (req, res) => {
   const weightID = parseInt(req.params.weightID);
 
@@ -135,6 +160,14 @@ const get_one_weight = (req, res) => {
   });
 };
 
+/**
+ * * Deletes a weight record
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 404 if the record was not found
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 if the record was deleted
+ */
 const delete_weight = (req, res) => {
   const weightID = parseInt(req.params.weightID);
 
@@ -150,6 +183,14 @@ const delete_weight = (req, res) => {
   });
 };
 
+/**
+ * * Creates a new steps record with the user's id
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 400 if invalid body was sent
+ * @returns 500 if an unexpected error occurs
+ * @returns 201 if the workout was added successfully
+ */
 const add_new_steps = (req, res) => {
   const { error } = steps_schema.validate(req.body);
   if (error)
@@ -171,6 +212,14 @@ const get_steps_history = (req, res) => {
   });
 };
 
+/**
+ * * Retrieves one user recorded steps
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 404 if the record was not found
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 and the result if successful
+ */
 const get_one_steps = (req, res) => {
   const stepsID = parseInt(req.params.stepsID);
 
@@ -182,6 +231,14 @@ const get_one_steps = (req, res) => {
   });
 };
 
+/**
+ * * Deletes a steps record
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 404 if the record was not found
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 if the record was deleted
+ */
 const delete_steps = (req, res) => {
   const stepsID = parseInt(req.params.stepsID);
 
@@ -197,6 +254,11 @@ const delete_steps = (req, res) => {
   });
 };
 
+/**
+ * * Validates query parameters
+ * @param {Object} req request
+ * @returns true if the query params are valid
+ */
 const validateQueryParams = (req) => {
   let valid = true;
 
