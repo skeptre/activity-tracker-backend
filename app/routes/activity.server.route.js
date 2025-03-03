@@ -2,11 +2,6 @@ const activityController = require("../controllers/activity.server.controller");
 const auth = require("../lib/authentication");
 
 module.exports = function (app) {
-  // add routes here
-
-  // hacldkfd
-  // fdaklhas
-
   // * get workout history - GET
   // * add workout - POST
   app
