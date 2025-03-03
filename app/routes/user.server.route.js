@@ -1,14 +1,13 @@
-const users = require("../controllers/user.server.controllers");
-const auth= require("../libs/middleware")
+const users = require("../controllers/user.server.controller");
+const auth = require("../lib/authentication");
 
-module.exports = function(app){
-    app.route("/users")
-        .post(users.create_account)
-        .delete(auth.isAuthenticated, users.delete_account);
-    
-    app.route("/login")
-        .post(users.login);
+module.exports = function (app) {
+  app
+    .route("/api/users")
+    .post(users.create_account)
+    .delete(auth.isAuthenticated, users.delete_account);
 
-     app.route("/logout")
-         .post(auth.isAuthenticated,users.logout);   
-}
+  app.route("/api/users/login").post(users.login);
+
+  app.route("/api/users/logout").post(auth.isAuthenticated, users.logout);
+};

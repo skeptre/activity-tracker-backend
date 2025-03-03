@@ -27,6 +27,7 @@ app.get("/", (req, res) => {
 // endpoints go here
 require("./app/routes/user.server.route")(app);
 require("./app/routes/activity.server.route")(app);
+require("./app/routes/profile.server.route")(app);
 
 // default for any other request
 app.use((req, res) => {

@@ -1,17 +1,19 @@
-const users = require('../models/user.server.model');
-const isAuthenticated = function(req,res,next){
-    let token=req.get('X-Authorization');
+const usersModel = require("../models/user.server.model");
 
-    console.log("Received token:", token);
-    users.get_id_from_token(token,(err,id)=>{
-        if (err||id=== null){
-            
-            return res.status(401).json({ error_message: 'Unauthorized' });
-        }
-        next();
-    });
-} 
+const isAuthenticated = function (req, res, next) {
+  let token = req.get("X-Authorization");
 
-module.exports ={
-    isAuthenticated:isAuthenticated,
- }
+  console.log("Received token:", token);
+
+  usersModel.get_id_from_token(token, (err, id) => {
+    if (err || id === null) {
+      return res.status(401).json({ error_message: "Unauthorized" });
+    }
+    req.user_id = id;
+    next();
+  });
+};
+
+module.exports = {
+  isAuthenticated: isAuthenticated,
+};

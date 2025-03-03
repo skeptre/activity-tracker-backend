@@ -52,22 +52,19 @@ let db = new sqlite3.Database(DBSOURCE, (err) => {
       }
     );
 
-    // daily goals
+    // step goal
     db.run(
-      `CREATE TABLE daily_goals (
+      `CREATE TABLE step_goal (
             goal_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER,
-            type TEXT,
             target_value INTEGER,
-            unit TEXT,
-            achieved INTEGER,
+            user_id INTEGER,
             FOREIGN KEY (user_id) REFERENCES users(user_id)
         )`,
       (err) => {
         if (err) {
-          console.log("Daily goals table already created");
+          console.log("Step goal table already created");
         } else {
-          console.log("Daily goals table created");
+          console.log("Step goal table created");
         }
       }
     );

@@ -4,7 +4,11 @@ const auth = require("../lib/authentication");
 module.exports = function (app) {
   // add routes here
   // get profile - GET {name, email, creation_date}
-  app.route("/api/profile").get(auth.isAuthenticated);
+  app
+    .route("/api/profile/goals/step")
+    .post(auth.isAuthenticated, profileController.create_step_goal)
+    .get(auth.isAuthenticated, profileController.get_goal)
+    .put(auth.isAuthenticated, profileController.update_goal);
   // update profile - POST {name, email, password}
   // get metrics - GET {age, height}
   // update metrics - PATCH {age, height, last_updated}
