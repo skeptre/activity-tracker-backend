@@ -1,5 +1,11 @@
 const db = require("../../database");
 
+/**
+ * * Creates a step goal
+ * @param {Number} target_value the target step value
+ * @param {Number} user_id the id of the user
+ * @param {Function} done callback function
+ */
 const addStepGoal = (target_value, user_id, done) => {
   const sql = "INSERT INTO step_goal (user_id, target_value) VALUES (?,?)";
 
@@ -12,6 +18,11 @@ const addStepGoal = (target_value, user_id, done) => {
   });
 };
 
+/**
+ * * Gets the user's step goal
+ * @param {Number} user_id the id of the user
+ * @param {Function} done callback function
+ */
 const getStepGoal = (user_id, done) => {
   const sql =
     "SELECT g.target_value " + "FROM step_goal g " + "WHERE g.user_id = ?";
@@ -23,6 +34,11 @@ const getStepGoal = (user_id, done) => {
   });
 };
 
+/**
+ * * Updates the user's step goal
+ * @param {Number} steps_id the id of the user
+ * @param {Function} done callback function
+ */
 const updateStepGoal = (target_value, user_id, done) => {
   const sql =
     "UPDATE step_goal " + "SET target_value = ? " + "WHERE goal_id = ?";

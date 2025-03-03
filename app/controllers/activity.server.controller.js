@@ -23,7 +23,7 @@ const steps_schema = Joi.object({
  * * Creates a new workout with the user's id
  * @param {Object} req request
  * @param {Object} res response
- * @returns 400 if invalid body was sent
+ * @returns 400 if the body is invalid
  * @returns 500 if an unexpected error occurs
  * @returns 201 if the workout was added successfully
  */
@@ -81,6 +81,7 @@ const get_workout = (req, res) => {
  * * Updates a workout
  * @param {Object} req request
  * @param {Object} res response
+ * @returns 400 if the body is invalid
  * @returns 404 if the workout wasn't found
  * @returns 500 if an unexpected error occurs
  * @returns 200 if the workout was updated
