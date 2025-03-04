@@ -12,3 +12,4 @@ Steps to run:
 Other information:
 
 1. `npm run wipe` will reset the database
+1. `npm run clear` will drop all tables for a new database
