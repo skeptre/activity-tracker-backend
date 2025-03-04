@@ -15,8 +15,16 @@ const options = {
         description: "Endpoints for user account management",
       },
       {
-        name: "Activity management",
-        description: "Endpoints for activity tracking",
+        name: "Activity management/Workouts",
+        description: "Endpoints for workout tracking",
+      },
+      {
+        name: "Activity management/Weight",
+        description: "Endpoints for weight tracking",
+      },
+      {
+        name: "Activity management/Goals",
+        description: "Endpoints for goal tracking",
       },
     ],
   },

@@ -7,7 +7,7 @@ module.exports = function (app) {
    * /api/activity/workouts:
    *   post:
    *     tags:
-   *        - Activity management
+   *        - Activity management/Workouts
    *     summary: Add a new workout
    *     requestBody:
    *       required: true
@@ -60,7 +60,7 @@ module.exports = function (app) {
    *
    *   get:
    *     tags:
-   *       - Activity management
+   *       - Activity management/Workouts
    *     summary: Retrieve all workouts for the user
    *     responses:
    *       200:
@@ -105,7 +105,7 @@ module.exports = function (app) {
    * /api/activity/workouts/{workoutID}:
    *   get:
    *     tags:
-   *        - Activity management
+   *        - Activity management/Workouts
    *     summary: Get details of a specific workout
    *     parameters:
    *       - name: workoutID
@@ -148,7 +148,7 @@ module.exports = function (app) {
    *         description: Internal server error
    *   put:
    *     tags:
-   *       - Activity management
+   *       - Activity management/Workouts
    *     summary: Update a specific workout
    *     parameters:
    *       - name: workoutID
@@ -200,7 +200,7 @@ module.exports = function (app) {
    *         description: Internal server error
    *   delete:
    *     tags:
-   *      - Activity management
+   *      - Activity management/Workouts
    *     summary: Delete a specific workout
    *     parameters:
    *       - name: workoutID
@@ -231,7 +231,7 @@ module.exports = function (app) {
    * /api/activity/weight:
    *   post:
    *     tags:
-   *       - Activity management
+   *       - Activity management/Weight
    *     summary: Add a new weight record
    *     requestBody:
    *       required: true
@@ -259,7 +259,7 @@ module.exports = function (app) {
    *         description: Internal server error
    *   get:
    *     tags:
-   *      - Activity management
+   *      - Activity management/Weight
    *     summary: Get the user's weight history
    *     parameters:
    *       - name: limit
@@ -316,7 +316,7 @@ module.exports = function (app) {
    *   get:
    *     summary: Get a specific weight record by ID
    *     tags:
-   *       - Activity management
+   *       - Activity management/Weight
    *     parameters:
    *       - name: weightID
    *         in: path
@@ -351,7 +351,7 @@ module.exports = function (app) {
    *   put:
    *     summary: Update a weight record by ID
    *     tags:
-   *       - Activity management
+   *       - Activity management/Weight
    *     parameters:
    *       - name: weightID
    *         in: path
@@ -387,7 +387,7 @@ module.exports = function (app) {
    *   delete:
    *     summary: Delete a weight record by ID
    *     tags:
-   *       - Activity management
+   *       - Activity management/Weight
    *     parameters:
    *       - name: weightID
    *         in: path
@@ -421,7 +421,7 @@ module.exports = function (app) {
    *   get:
    *     summary: Get daily activity goals
    *     tags:
-   *       - Activity management
+   *       - Activity management/Goals
    *     responses:
    *       200:
    *         description: Daily goals retrieved successfully
@@ -463,7 +463,7 @@ module.exports = function (app) {
    *   put:
    *     summary: Update daily activity goal
    *     tags:
-   *       - Activity management
+   *       - Activity management/Goals
    *     parameters:
    *       - name: goalID
    *         in: path
@@ -508,7 +508,7 @@ module.exports = function (app) {
    *   post:
    *     summary: Add new progress for a daily goal
    *     tags:
-   *       - Activity management
+   *       - Activity management/Goals
    *     parameters:
    *       - name: goalID
    *         in: path
@@ -545,7 +545,7 @@ module.exports = function (app) {
    *   get:
    *     summary: Get daily progress for a goal
    *     tags:
-   *       - Activity management
+   *       - Activity management/Goals
    *     parameters:
    *       - name: goalID
    *         in: path
