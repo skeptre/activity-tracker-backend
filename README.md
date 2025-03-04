@@ -12,4 +12,5 @@ Steps to run:
 Other information:
 
 1. `npm run wipe` will reset the database
-1. `npm run clear` will drop all tables for a new database
+2. `npm run clear` will drop all tables for a new database
+3. `/docs` will take you to the API specification
