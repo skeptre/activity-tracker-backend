@@ -266,7 +266,9 @@ const addDailyGoal = (goal_data, user_id, done) => {
  * @param {Function} done callback function
  */
 const getDailyGoals = (user_id, done) => {
-  const sql = "SELECT * FROM daily_goals WHERE user_id = ?";
+  const sql =
+    "SELECT goal_id, goal_type, target_value, recorded_at " +
+    "FROM daily_goals WHERE user_id = ?";
 
   db.all(sql, user_id, function (err, rows) {
     if (err) return done(err);

@@ -31,6 +31,14 @@ module.exports = function (app) {
    *     responses:
    *       201:
    *         description: User account created
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 user_id:
+   *                   type: integer
+   *                   example: 14
    *       400:
    *         description: Invalid request body
    *       500:
@@ -40,14 +48,15 @@ module.exports = function (app) {
    *        - User management
    *     summary: Delete a user account
    *     responses:
-   *       200:
-   *         description: User account deleted successfully
-   *       401:
-   *         description: Unauthorized, authentication required
-   *       404:
-   *         description: User not found
-   *       500:
-   *         description: Internal server error
+   *     200:
+   *       description: User account deleted successfully
+   *     401:
+   *       description: Unauthorized, authentication required
+   *     404:
+   *       description: User not found
+   *     500:
+   *       description: Internal server error
+
    */
   app
     .route("/api/users")
@@ -77,6 +86,17 @@ module.exports = function (app) {
    *     responses:
    *       200:
    *         description: Login successful
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 user_id:
+   *                   type: integer
+   *                   example: 1
+   *                 session_token:
+   *                   type: string
+   *                   example: b5d9e7be6c97aa855f721b6e742120f2
    *       400:
    *         description: Invalid credentials
    */

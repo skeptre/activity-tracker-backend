@@ -294,9 +294,6 @@ module.exports = function (app) {
    *                   recorded_at:
    *                     type: integer
    *                     example: 1709164800
-   *                   date:
-   *                     type: integer
-   *                     example: 1709164800
    *       400:
    *         description: Invalid parameters
    *       401:
@@ -304,7 +301,7 @@ module.exports = function (app) {
    *       500:
    *         description: Internal server error
    */
-
+  // todo fds
   app
     .route("/api/activity/weight")
     .post(auth.isAuthenticated, activityController.add_new_weight)
@@ -333,9 +330,6 @@ module.exports = function (app) {
    *             schema:
    *               type: object
    *               properties:
-   *                 weight_id:
-   *                   type: integer
-   *                   example: 1
    *                 weight:
    *                   type: number
    *                   example: 75.5
@@ -428,25 +422,22 @@ module.exports = function (app) {
    *         content:
    *           application/json:
    *             schema:
-   *               type: object
-   *               properties:
-   *                 goals:
-   *                   type: array
-   *                   items:
-   *                     type: object
-   *                     properties:
-   *                       goal_id:
-   *                         type: integer
-   *                         example: 1
-   *                       goal_type:
-   *                         type: string
-   *                         example: "step"
-   *                       target_value:
-   *                         type: integer
-   *                         example: 5000
-   *                       recorded_at:
-   *                         type: integer
-   *                         example: 1709164800
+   *               type: array
+   *               items:
+   *                 type: object
+   *                 properties:
+   *                   goal_id:
+   *                     type: integer
+   *                     example: 1
+   *                   goal_type:
+   *                     type: string
+   *                     example: "step"
+   *                   target_value:
+   *                     type: integer
+   *                     example: 5000
+   *                   recorded_at:
+   *                     type: integer
+   *                     example: 1709164800
    *       401:
    *         description: Unauthorized authentication required
    *       500:
@@ -524,7 +515,7 @@ module.exports = function (app) {
    *           schema:
    *             type: object
    *             properties:
-   *               progress:
+   *               progress_value:
    *                 type: integer
    *                 example: 1500
    *               recorded_at:
@@ -564,6 +555,29 @@ module.exports = function (app) {
    *     responses:
    *       200:
    *         description: Progress data retrieved successfully
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: array
+   *               items:
+   *                 type: object
+   *                 properties:
+   *                   progress_value:
+   *                     type: number
+   *                     example: 80
+   *                     description: The progress made towards the goal (e.g., percentage)
+   *                   status:
+   *                     type: string
+   *                     example: "Completed"
+   *                     description: The current status of the progress (e.g., "Completed", "In Progress")
+   *                   recorded_at:
+   *                     type: integer
+   *                     example: 1709164800
+   *                     description: Unix timestamp (seconds) of the workout date
+   *                   target_value:
+   *                     type: number
+   *                     example: 100
+   *                     description: The target value for the progress (e.g., target steps or calories)
    *       400:
    *         description: Invalid parameters
    *       401:
