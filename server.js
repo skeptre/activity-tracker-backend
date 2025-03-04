@@ -21,7 +21,7 @@ app.use(bodyParser.json());
 
 // test endpoint
 app.get("/", (req, res) => {
-  res.json({ status: "Alive" });
+  res.status(200).json({ status: "Alive" });
 });
 
 // endpoints go here

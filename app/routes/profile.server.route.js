@@ -2,8 +2,6 @@ const profileController = require("../controllers/profile.server.controller");
 const auth = require("../lib/authentication");
 
 module.exports = function (app) {
-  // add routes here
-
   // * create step goal - POST
   // * get step goal - GET
   // * update step goal - PUT
