@@ -15,14 +15,14 @@ let db = new sqlite3.Database(DBSOURCE, (err) => {
     db.run(
       `CREATE TABLE users (
             user_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            first_name text,
-            last_name text,
-            email text UNIQUE,
-            password text,
-            salt text,
-            session_token text,
-            last_active date,
-            creation_date date
+            first_name TEXT,
+            last_name TEXT,
+            email TEXT UNIQUE,
+            password TEXT,
+            salt TEXT,
+            session_token TEXT,
+            last_active DATE,
+            creation_DATE DATE
         )`,
       (err) => {
         if (err) {
@@ -40,7 +40,7 @@ let db = new sqlite3.Database(DBSOURCE, (err) => {
             user_id INTEGER,
             age INTEGER,
             height DECIMAL(5, 2),
-            last_updated DATE,
+            last_upDATEd DATE,
             FOREIGN KEY (user_id) REFERENCES users(user_id)
         )`,
       (err) => {
@@ -52,13 +52,34 @@ let db = new sqlite3.Database(DBSOURCE, (err) => {
       }
     );
 
-    // step goal
+    // daily goals
     db.run(
-      `CREATE TABLE step_goal (
+      `CREATE TABLE daily_goals (
             goal_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            target_value INTEGER,
             user_id INTEGER,
+            goal_type TEXT,
+            target_value INTEGER,
+            recorded_at DATE,
             FOREIGN KEY (user_id) REFERENCES users(user_id)
+        )`,
+      (err) => {
+        if (err) {
+          console.log("Step goal table already created");
+        } else {
+          console.log("Step goal table created");
+        }
+      }
+    );
+
+    // daily progress
+    db.run(
+      `CREATE TABLE daily_progress (
+            progress_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            goal_id INTEGER,
+            progress_value INTEGER,
+            status TEXT,
+            recorded_at DATE,
+            FOREIGN KEY (goal_id) REFERENCES daily_goals(goal_id)
         )`,
       (err) => {
         if (err) {
@@ -87,29 +108,11 @@ let db = new sqlite3.Database(DBSOURCE, (err) => {
       }
     );
 
-    // steps history
-    db.run(
-      `CREATE TABLE steps_history (
-            steps_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            step_count INTEGER,
-            recorded_at DATE,
-            user_id INTEGER,
-            FOREIGN KEY (user_id) REFERENCES users(user_id)
-        )`,
-      (err) => {
-        if (err) {
-          console.log("step history table already created");
-        } else {
-          console.log("step history table created");
-        }
-      }
-    );
-
     // workouts
     db.run(
       `CREATE TABLE workouts (
             workout_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            workout_date DATE,
+            workout_DATE DATE,
             type TEXT,
             duration INTEGER,
             calories_burned INTEGER,

@@ -14,9 +14,14 @@ const weight_schema = Joi.object({
   recorded_at: Joi.number().min(0).required(),
 });
 
-const steps_schema = Joi.object({
-  step_count: Joi.number().min(0).required(),
-  recorded_at: Joi.number().min(0).required(),
+const daily_goal_schema = Joi.object({
+  target_value: Joi.number().min(0).required(),
+  recorded_at: Joi.date().required(),
+});
+
+const daily_progress_schema = Joi.object({
+  progress_value: Joi.number().min(0).required(),
+  recorded_at: Joi.date().required(),
 });
 
 /**
@@ -93,15 +98,11 @@ const update_workout = (req, res) => {
 
   const workoutID = parseInt(req.params.workoutID);
 
-  activityModel.getSingleWorkout(workoutID, (err, result) => {
-    if (err == 404)
-      return res.status(404).json({ error_message: "Workout not found" });
+  activityModel.updateWorkout(workoutID, req.body, (err) => {
+    if (err === 404)
+      return res.status(404).json({ error_message: "workout not found" });
     if (err) return res.status(500).json({ error_message: err });
-
-    activityModel.updateWorkout(workoutID, req.body, (err) => {
-      if (err) return res.status(500).json({ error_message: err });
-      return res.status(200).json({ message: "workout updated" });
-    });
+    return res.status(200).json({ message: "workout updated" });
   });
 };
 
@@ -222,121 +223,95 @@ const update_weight = (req, res) => {
 
   const weightID = parseInt(req.params.weightID);
 
-  activityModel.getSingleWeight(weightID, (err, result) => {
-    if (err == 404)
-      return res.status(404).json({ error_message: "weight record not found" });
+  activityModel.updateWeight(weightID, req.body, (err) => {
+    if (err === 404)
+      return res.status(404).json({ error_message: "weight not found" });
     if (err) return res.status(500).json({ error_message: err });
-
-    activityModel.updateWeight(weightID, req.body, (err) => {
-      if (err) return res.status(500).json({ error_message: err });
-      return res.status(200).json({ message: "weight record updated" });
-    });
+    return res.status(200).json({ message: "weight record updated" });
   });
 };
 
 /**
- * * Creates a new steps record with the user's id
+ * * Retrieves all recorded user daily goals
  * @param {Object} req request
  * @param {Object} res response
- * @returns 400 if invalid body was sent
- * @returns 500 if an unexpected error occurs
- * @returns 201 if the workout was added successfully
- */
-const add_new_steps = (req, res) => {
-  const { error } = steps_schema.validate(req.body);
-  if (error)
-    return res.status(400).json({ error_message: error.details[0].message });
-
-  activityModel.addSteps(req.body, req.user_id, (err, id) => {
-    if (err) return res.status(500).json({ error_message: err });
-    return res.status(201).json({ message: "success", steps_id: id });
-  });
-};
-
-/**
- * * Retrieves all recorded user steps
- * @param {Object} req request
- * @param {Object} res response
- * @returns 400 if query params are invalid
  * @returns 500 if an unexpected error occurs
  * @returns 200 and the results if successful
  */
-const get_steps_history = (req, res) => {
-  if (!validateQueryParams(req))
-    return res.status(400).json({ error_message: "parameters are not valid" });
-
-  activityModel.getStepsHistory(req.user_id, req.query, (err, results) => {
+const get_daily_goals = (req, res) => {
+  activityModel.getDailyGoals(req.user_id, (err, results) => {
     if (err) return res.status(500).json({ error_message: err });
     return res.status(200).json(results);
   });
 };
 
 /**
- * * Retrieves one user recorded steps
+ * * Updates a daily goal
  * @param {Object} req request
  * @param {Object} res response
- * @returns 404 if the record was not found
- * @returns 500 if an unexpected error occurs
- * @returns 200 and the result if successful
- */
-const get_one_steps = (req, res) => {
-  const stepsID = parseInt(req.params.stepsID);
-
-  activityModel.getSingleSteps(stepsID, (err, result) => {
-    if (err == 404)
-      return res.status(404).json({ error_message: "steps record not found" });
-    if (err) return res.status(500).json({ error_message: err });
-    return res.status(200).json(result);
-  });
-};
-
-/**
- * * Deletes a steps record
- * @param {Object} req request
- * @param {Object} res response
- * @returns 404 if the record was not found
- * @returns 500 if an unexpected error occurs
- * @returns 200 if the record was deleted
- */
-const delete_steps = (req, res) => {
-  const stepsID = parseInt(req.params.stepsID);
-
-  activityModel.getSingleSteps(stepsID, (err, result) => {
-    if (err == 404)
-      return res.status(404).json({ error_message: "steps record not found" });
-    if (err) return res.status(500).json({ error_message: err });
-
-    activityModel.deleteSteps(stepsID, (err) => {
-      if (err) return res.status(500).json({ error_message: err });
-      return res.status(200).json({ message: "steps record deleted" });
-    });
-  });
-};
-
-/**
- * * Updates a steps record
- * @param {Object} req request
- * @param {Object} res response
- * @returns 404 if the workout wasn't found
  * @returns 500 if an unexpected error occurs
  * @returns 200 if the workout was updated
  */
-const update_steps = (req, res) => {
-  const { error } = steps_schema.validate(req.body);
+const update_daily_goal = (req, res) => {
+  const { error } = daily_goal_schema.validate(req.body);
   if (error)
     return res.status(400).json({ error_message: error.details[0].message });
 
-  const stepsID = parseInt(req.params.stepsID);
+  const goalID = parseInt(req.params.goalID);
 
-  activityModel.getSingleSteps(stepsID, (err, result) => {
-    if (err == 404)
-      return res.status(404).json({ error_message: "steps record not found" });
+  activityModel.updateDailyGoal(goalID, req.body, (err) => {
+    if (err === 404)
+      return res.status(404).json({ error_message: "goal not found" });
     if (err) return res.status(500).json({ error_message: err });
+    return res.status(200).json({ message: "goal updated" });
+  });
+};
 
-    activityModel.updateSteps(stepsID, req.body, (err) => {
-      if (err) return res.status(500).json({ error_message: err });
-      return res.status(200).json({ message: "steps record updated" });
-    });
+/**
+ * * Creates a new progress record
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 400 if invalid body was sent
+ * @returns 500 if an unexpected error occurs
+ * @returns 201 if the workout was added successfully
+ */
+const add_new_daily_progress = (req, res) => {
+  const { error } = daily_progress_schema.validate(req.body);
+  if (error)
+    return res.status(400).json({ error_message: error.details[0].message });
+
+  const goalID = parseInt(req.params.goalID);
+
+  activityModel.addDailyProgress(req.body, goalID, (err, id) => {
+    if (err === 404)
+      return res.status(404).json({ error_message: "goal not found" });
+    if (err) return res.status(500).json({ error_message: err });
+    return res.status(201).json({ message: "success", progress_id: id });
+  });
+};
+
+/**
+ * * Retrieves daily progress for a user
+ * @param {Object} req request
+ * @param {Object} res response
+ * @returns 400 if the date query param is missing
+ * @returns 500 if an unexpected error occurs
+ * @returns 200 and the result if successful
+ */
+const get_daily_progress = (req, res) => {
+  const dateParam = req.query.date ? parseInt(req.query.date) : null;
+
+  if (!dateParam)
+    return res.status(400).json({ error_message: "date is required" });
+
+  const date = new Date(dateParam * 1000);
+  const formattedDate = date.toISOString().split("T")[0];
+
+  console.log(formattedDate);
+
+  activityModel.getDailyProgress(req.user_id, formattedDate, (err, result) => {
+    if (err) return res.status(500).json({ error_message: err });
+    return res.status(200).json(result);
   });
 };
 
@@ -377,9 +352,8 @@ module.exports = {
   get_one_weight: get_one_weight,
   delete_weight: delete_weight,
   update_weight: update_weight,
-  add_new_steps: add_new_steps,
-  get_steps_history: get_steps_history,
-  get_one_steps: get_one_steps,
-  delete_steps: delete_steps,
-  update_steps: update_steps,
+  get_daily_goals: get_daily_goals,
+  update_daily_goal: update_daily_goal,
+  add_new_daily_progress: add_new_daily_progress,
+  get_daily_progress: get_daily_progress,
 };

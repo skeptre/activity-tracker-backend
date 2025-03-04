@@ -74,15 +74,30 @@ const getSingleWorkout = (workout_id, done) => {
  * @param {Function} done callback function
  */
 const updateWorkout = (workout_id, workout, done) => {
-  const sql =
-    "UPDATE workouts " +
-    "SET workout_date = ?, type = ?, duration = ?, calories_burned = ?, intensity = ? " +
-    "WHERE workout_id = ?";
+  checkIfWorkoutExists(workout_id, (err, row) => {
+    if (err) return done(err);
+    if (!row) return done(404);
 
-  const params = [...Object.values(workout), workout_id];
+    const sql =
+      "UPDATE workouts " +
+      "SET workout_date = ?, type = ?, duration = ?, calories_burned = ?, intensity = ? " +
+      "WHERE workout_id = ?";
 
-  db.run(sql, params, function (err) {
-    return done(err);
+    const params = [...Object.values(workout), workout_id];
+
+    db.run(sql, params, function (err) {
+      if (err) return done(err);
+      return done(null, { changes: this.changes });
+    });
+  });
+};
+
+const checkIfWorkoutExists = (workout_id, done) => {
+  const sql = "SELECT * FROM workouts WHERE workout_id = ?";
+
+  db.get(sql, workout_id, function (err, row) {
+    if (err) return done(err);
+    return done(null, row);
   });
 };
 
@@ -174,15 +189,30 @@ const getSingleWeight = (weight_id, done) => {
  * @param {Function} done callback function
  */
 const updateWeight = (weight_id, weight_data, done) => {
-  const sql =
-    "UPDATE weight_history " +
-    "SET weight = ?, recorded_at = ? " +
-    "WHERE weight_id = ?";
+  checkIfWeightExists(weight_id, (err, row) => {
+    if (err) return done(err);
+    if (!row) return done(404);
 
-  const params = [...Object.values(weight_data), weight_id];
+    const sql =
+      "UPDATE weight_history " +
+      "SET weight = ?, recorded_at = ? " +
+      "WHERE weight_id = ?";
 
-  db.run(sql, params, function (err) {
-    return done(err);
+    const params = [...Object.values(weight_data), weight_id];
+
+    db.run(sql, params, function (err) {
+      if (err) return done(err);
+      return done(null, { changes: this.changes });
+    });
+  });
+};
+
+const checkIfWeightExists = (weight_id, done) => {
+  const sql = "SELECT * FROM weight_history WHERE weight_id = ?";
+
+  db.get(sql, weight_id, function (err, row) {
+    if (err) return done(err);
+    return done(null, row);
   });
 };
 
@@ -201,47 +231,33 @@ const deleteWeight = (weight_id, done) => {
 };
 
 /**
- * * Adds a new step count to the database
- * @param {Object} workout the step data to add
+ * * Adds a new daily goal to the database
+ * @param {Object} goal_data the step data to add
  * @param {Number} user_id the user id of the person adding the steps
  * @param {Function} done callback function
  */
-const addSteps = (steps_data, user_id, done) => {
+const addDailyGoal = (goal_data, user_id, done) => {
   const sql =
-    "INSERT INTO steps_history (step_count, recorded_at, user_id) VALUES (?,?,?)";
+    "INSERT INTO daily_goals (user_id, goal_type, target_value, recorded_at) VALUES (?,?,?,?)";
 
-  const params = [...Object.values(steps_data), user_id];
+  const params = [user_id, ...Object.values(goal_data)];
 
   db.run(sql, params, function (err) {
-    if (err) return done(err);
+    if (err) {
+      console.log(err);
+      return done(err);
+    }
     return done(null, this.lastID);
   });
 };
 
 /**
- * * Gets the user's step history
- * @param {Number} user_id the user id of the persons workouts
- * @param {Object} params query parameters
+ * * Gets all of the users daily goals
+ * @param {Number} user_id the user id of the person requesting their daily goals
  * @param {Function} done callback function
  */
-const getStepsHistory = (user_id, params, done) => {
-  let sql =
-    "SELECT s.steps_id, s.step_count, s.recorded_at " +
-    "FROM steps_history s " +
-    "WHERE s.user_id = ? " +
-    "ORDER BY s.recorded_at DESC ";
-
-  if (params.limit && params.limit >= 1 && params.limit <= 30) {
-    sql += "LIMIT " + params.limit;
-  } else {
-    sql += "LIMIT 10";
-  }
-
-  if (params.offset && params.offset > 0) {
-    sql += " OFFSET " + params.offset;
-  } else {
-    sql += " OFFSET 0";
-  }
+const getDailyGoals = (user_id, done) => {
+  const sql = "SELECT * FROM daily_goals WHERE user_id = ?";
 
   db.all(sql, user_id, function (err, rows) {
     if (err) return done(err);
@@ -249,54 +265,98 @@ const getStepsHistory = (user_id, params, done) => {
   });
 };
 
-/**
- * * Gets a single steps record
- * @param {Number} steps_id the id of the steps record
- * @param {Function} done callback function
- */
-const getSingleSteps = (steps_id, done) => {
-  const sql =
-    "SELECT s.step_count, s.recorded_at " +
-    "FROM steps_history s " +
-    "WHERE s.steps_id = ?";
+const getDailyGoalTargetValue = (goal_id, done) => {
+  const sql = "SELECT target_value FROM daily_goals WHERE goal_id = ?";
 
-  db.get(sql, steps_id, function (err, row) {
+  db.get(sql, goal_id, function (err, row) {
     if (err) return done(err);
     if (!row) return done(404);
+    return done(null, row.target_value);
+  });
+};
+
+/**
+ * * Updates the specified daily goal
+ * @param {Number} goal_id the id of the goal to update
+ * @param {Object} goal_data the new goal data
+ * @param {Function} done callback function
+ */
+const updateDailyGoal = (goal_id, goal_data, done) => {
+  checkIfGoalExists(goal_id, (err, row) => {
+    if (err) return done(err);
+    if (!row) return done(404);
+
+    const sql =
+      "UPDATE daily_goals " +
+      "SET target_value = ?, recorded_at = ? " +
+      "WHERE goal_id = ?";
+
+    const params = [...Object.values(goal_data), goal_id];
+
+    db.run(sql, params, function (err) {
+      return done(err);
+    });
+  });
+};
+
+const checkIfGoalExists = (goal_id, done) => {
+  const sql = "SELECT * FROM daily_goals WHERE goal_id = ?";
+
+  db.get(sql, goal_id, function (err, row) {
+    if (err) return done(err);
     return done(null, row);
   });
 };
 
 /**
- * * Updates the specified steps record
- * @param {Number} steps_id id of the steps data to update
- * @param {Object} steps_data new steps data
+ * * Adds a new daily progress record to the database
+ * @param {Object} progress_data the progress data to add
+ * @param {Number} goal_id the id of the goal the progress is for
  * @param {Function} done callback function
  */
-const updateSteps = (steps_id, steps_data, done) => {
-  const sql =
-    "UPDATE steps_history " +
-    "SET step_count = ?, recorded_at = ? " +
-    "WHERE steps_id = ?";
+const addDailyProgress = (progress_data, goal_id, done) => {
+  getDailyGoalTargetValue(goal_id, (err, target_value) => {
+    if (err) return done(err);
+    let status;
+    if (progress_data.progress_value < target_value) {
+      status = "incomplete";
+    } else {
+      status = "completed";
+    }
 
-  const params = [...Object.values(steps_data), steps_id];
+    const sql =
+      "INSERT INTO daily_progress (goal_id, progress_value, status, recorded_at) VALUES (?,?,?,?)";
 
-  db.run(sql, params, function (err) {
-    return done(err);
+    const params = [
+      goal_id,
+      progress_data.progress_value,
+      status,
+      progress_data.recorded_at,
+    ];
+
+    db.run(sql, params, function (err) {
+      if (err) return done(err);
+      return done(null, this.lastID);
+    });
   });
 };
 
 /**
- * * Deletes a steps record with the given id
- * @param {Number} steps_id the id of the steps record
+ * * Gets the daily progress for a user
+ * @param {Number} user_id the id of the user to get the daily progress for
  * @param {Function} done callback function
  */
-const deleteSteps = (steps_id, done) => {
-  const sql = "DELETE FROM steps_history WHERE steps_id = ?";
+const getDailyProgress = (user_id, dateParam, done) => {
+  const sql =
+    "SELECT dp.progress_value, dp.status, dp.recorded_at, dg.target_value " +
+    "FROM daily_goals dg " +
+    "LEFT JOIN daily_progress dp ON dg.goal_id = dp.goal_id " +
+    "WHERE dg.user_id = ? AND DATE(DATETIME(dp.recorded_at, 'unixepoch')) = ? " +
+    "ORDER BY dp.recorded_at DESC";
 
-  db.run(sql, steps_id, function (err) {
+  db.all(sql, [user_id, dateParam], function (err, rows) {
     if (err) return done(err);
-    return done(null);
+    return done(null, rows);
   });
 };
 
@@ -311,9 +371,9 @@ module.exports = {
   getSingleWeight: getSingleWeight,
   updateWeight: updateWeight,
   deleteWeight: deleteWeight,
-  addSteps: addSteps,
-  getStepsHistory: getStepsHistory,
-  getSingleSteps: getSingleSteps,
-  updateSteps: updateSteps,
-  deleteSteps: deleteSteps,
+  addDailyGoal: addDailyGoal,
+  getDailyGoals: getDailyGoals,
+  updateDailyGoal: updateDailyGoal,
+  addDailyProgress: addDailyProgress,
+  getDailyProgress: getDailyProgress,
 };

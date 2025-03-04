@@ -14,13 +14,14 @@ const addUser = (user, done) => {
   const hash = getHash(user.password, salt);
 
   const sql =
-    "INSERT INTO users (first_name,last_name,email,password,salt) VALUES (?,?,?,?,?)";
+    "INSERT INTO users (first_name,last_name,email,password,salt,creation_date) VALUES (?,?,?,?,?,?)";
   let values = [
     user.first_name,
     user.last_name,
     user.email,
     hash,
     salt.toString("hex"),
+    Date.now(),
   ];
 
   db.run(sql, values, function (err) {
