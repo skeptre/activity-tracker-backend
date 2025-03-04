@@ -57,7 +57,7 @@ let db = new sqlite3.Database(DBSOURCE, (err) => {
       `CREATE TABLE daily_goals (
             goal_id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER,
-            goal_type TEXT
+            goal_type TEXT,
             target_value INTEGER,
             recorded_at DATE,
             FOREIGN KEY (user_id) REFERENCES users(user_id)

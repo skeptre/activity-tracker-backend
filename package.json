@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon server.js",
-    "wipe": "mocha ./tests/database.refresh.js"
+    "wipe": "mocha ./tests/database.refresh.js",
+    "clear": "mocha ./tests/database.clear.js"
   },
   "author": "",
   "license": "ISC",

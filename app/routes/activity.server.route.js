@@ -6,7 +6,7 @@ module.exports = function (app) {
   // * add workout - POST
   app
     .route("/api/activity/workouts")
-    .post(auth.isAuthenticated, activityController.add_new_workout) // * add isAuthenticated when user auth is set up
+    .post(auth.isAuthenticated, activityController.add_new_workout)
     .get(auth.isAuthenticated, activityController.get_all_workouts);
 
   // * get a single workout - GET
@@ -33,21 +33,20 @@ module.exports = function (app) {
     .put(auth.isAuthenticated, activityController.update_weight)
     .delete(auth.isAuthenticated, activityController.delete_weight);
 
-  // todo
+  // * get daily goals - GET
+  app
+    .route("/api/activity/goals")
+    .get(auth.isAuthenticated, activityController.get_daily_goals);
+
+  // * update daily goal - PUT
+  app
+    .route("/api/activity/goals/:goalID")
+    .put(auth.isAuthenticated, activityController.update_daily_goal);
+
+  // * add daily progress - POST
+  // * get daily progress - GET
+  app
+    .route("/api/activity/goals/:goalID/progress")
+    .post(auth.isAuthenticated, activityController.add_new_daily_progress)
+    .get(auth.isAuthenticated, activityController.get_daily_progress);
 };
-
-// // * get step history - GET {step_count, recorded_at}
-//   // * add steps - POST
-//   app
-//     .route("/api/activity/steps")
-//     .get(auth.isAuthenticated, activityController.get_steps_history)
-//     .post(auth.isAuthenticated, activityController.add_new_steps);
-
-//   // * get single steps - GET
-//   // * update steps - PUT
-//   // * delete steps data - DELETE
-//   app
-//     .route("/api/activity/steps/:stepsID")
-//     .get(activityController.get_one_steps)
-//     .put(auth.isAuthenticated, activityController.update_steps)
-//     .delete(auth.isAuthenticated, activityController.delete_steps);

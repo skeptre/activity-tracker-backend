@@ -1,4 +1,5 @@
 const users = require("../models/user.server.model");
+const activityModel = require("../models/activity.server.model");
 const Joi = require("joi");
 
 //CREATE ACCOUNT
@@ -26,15 +27,34 @@ const create_account = (req, res) => {
 
   users.addUser(user, (err, id) => {
     if (err) {
-      if (err.code === 404) {
+      if (err.code) {
         // Check specifically for database constraint error
         return res.status(400).json({ error_message: "Email already in use" });
       } else {
         console.log(err);
-        return res.sendStatus(500); // General server error for other issues
+        return res.status(500).json({ error_message: "something went wrong" }); // General server error for other issues
       }
     } else {
-      return res.status(201).json({ user_id: id });
+      const step_goal_data = {
+        goal_type: "step",
+        target_value: 5000,
+        recorded_at: Date.now(),
+      };
+
+      const calorie_goal_data = {
+        goal_type: "calories burned",
+        target_value: 1800,
+        recorded_at: Date.now(),
+      };
+
+      activityModel.addDailyGoal(step_goal_data, id, (err, goal_id) => {
+        if (err) return res.status(500).json({ error_message: err });
+
+        activityModel.addDailyGoal(calorie_goal_data, id, (err, goal_id) => {
+          if (err) return res.status(500).json({ error_message: err });
+          return res.status(201).json({ user_id: id });
+        });
+      });
     }
   });
 };
