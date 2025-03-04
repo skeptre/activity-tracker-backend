@@ -2,6 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
 const bodyParser = require("body-parser");
+const openapiSpecification = require("./app/docs/swagger");
+const swaggerUi = require("swagger-ui-express");
 
 const app = express();
 app.use(cors());
@@ -18,6 +20,8 @@ app.use(morgan("tiny"));
 
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
+
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiSpecification));
 
 // test endpoint
 app.get("/", (req, res) => {

@@ -10,7 +10,7 @@ const workout_schema = Joi.object({
 });
 
 const weight_schema = Joi.object({
-  weight: Joi.number().min(0).required(), // stored in pounds
+  weight: Joi.number().min(0).required(), // stored in kg
   recorded_at: Joi.number().min(0).required(),
 });
 
@@ -117,15 +117,11 @@ const update_workout = (req, res) => {
 const delete_workout = (req, res) => {
   const workoutID = parseInt(req.params.workoutID);
 
-  activityModel.getSingleWorkout(workoutID, (err, result) => {
-    if (err == 404)
+  activityModel.deleteWorkout(workoutID, (err) => {
+    if (err === 404)
       return res.status(404).json({ error_message: "workout not found" });
     if (err) return res.status(500).json({ error_message: err });
-
-    activityModel.deleteWorkout(workoutID, (err) => {
-      if (err) return res.status(500).json({ error_message: err });
-      return res.status(200).json({ message: "workout deleted" });
-    });
+    return res.status(200).json({ message: "workout deleted" });
   });
 };
 
@@ -196,15 +192,11 @@ const get_one_weight = (req, res) => {
 const delete_weight = (req, res) => {
   const weightID = parseInt(req.params.weightID);
 
-  activityModel.getSingleWeight(weightID, (err, result) => {
-    if (err == 404)
-      return res.status(404).json({ error_message: "weight record not found" });
+  activityModel.deleteWeight(weightID, (err) => {
+    if (err === 404)
+      return res.status(404).json({ error_message: "weight not found" });
     if (err) return res.status(500).json({ error_message: err });
-
-    activityModel.deleteWeight(weightID, (err) => {
-      if (err) return res.status(500).json({ error_message: err });
-      return res.status(200).json({ message: "weight record deleted" });
-    });
+    return res.status(200).json({ message: "weight record deleted" });
   });
 };
 
@@ -304,15 +296,22 @@ const get_daily_progress = (req, res) => {
   if (!dateParam)
     return res.status(400).json({ error_message: "date is required" });
 
+  const goalID = parseInt(req.params.goalID);
+
   const date = new Date(dateParam * 1000);
   const formattedDate = date.toISOString().split("T")[0];
 
-  console.log(formattedDate);
-
-  activityModel.getDailyProgress(req.user_id, formattedDate, (err, result) => {
-    if (err) return res.status(500).json({ error_message: err });
-    return res.status(200).json(result);
-  });
+  activityModel.getDailyProgress(
+    goalID,
+    req.user_id,
+    formattedDate,
+    (err, result) => {
+      if (err === 404)
+        return res.status(404).json({ error_message: "goal not found" });
+      if (err) return res.status(500).json({ error_message: err });
+      return res.status(200).json(result);
+    }
+  );
 };
 
 /**

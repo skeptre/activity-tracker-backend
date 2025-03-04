@@ -107,11 +107,16 @@ const checkIfWorkoutExists = (workout_id, done) => {
  * @param {Function} done callback function
  */
 const deleteWorkout = (workout_id, done) => {
-  const sql = "DELETE FROM workouts WHERE workout_id = ?";
-
-  db.run(sql, workout_id, function (err) {
+  checkIfWorkoutExists(workout_id, (err, row) => {
     if (err) return done(err);
-    return done(null);
+    if (!row) return done(404);
+
+    const sql = "DELETE FROM workouts WHERE workout_id = ?";
+
+    db.run(sql, workout_id, function (err) {
+      if (err) return done(err);
+      return done(null);
+    });
   });
 };
 
@@ -222,11 +227,15 @@ const checkIfWeightExists = (weight_id, done) => {
  * @param {Function} done callback function
  */
 const deleteWeight = (weight_id, done) => {
-  const sql = "DELETE FROM weight_history WHERE weight_id = ?";
-
-  db.run(sql, weight_id, function (err) {
+  checkIfWeightExists(weight_id, (err, row) => {
     if (err) return done(err);
-    return done(null);
+    if (!row) return done(404);
+    const sql = "DELETE FROM weight_history WHERE weight_id = ?";
+
+    db.run(sql, weight_id, function (err) {
+      if (err) return done(err);
+      return done(null);
+    });
   });
 };
 
@@ -346,17 +355,22 @@ const addDailyProgress = (progress_data, goal_id, done) => {
  * @param {Number} user_id the id of the user to get the daily progress for
  * @param {Function} done callback function
  */
-const getDailyProgress = (user_id, dateParam, done) => {
-  const sql =
-    "SELECT dp.progress_value, dp.status, dp.recorded_at, dg.target_value " +
-    "FROM daily_goals dg " +
-    "LEFT JOIN daily_progress dp ON dg.goal_id = dp.goal_id " +
-    "WHERE dg.user_id = ? AND DATE(DATETIME(dp.recorded_at, 'unixepoch')) = ? " +
-    "ORDER BY dp.recorded_at DESC";
-
-  db.all(sql, [user_id, dateParam], function (err, rows) {
+const getDailyProgress = (goal_id, user_id, dateParam, done) => {
+  checkIfGoalExists(goal_id, (err, row) => {
     if (err) return done(err);
-    return done(null, rows);
+    if (!row) return done(404);
+
+    const sql =
+      "SELECT dp.progress_value, dp.status, dp.recorded_at, dg.target_value " +
+      "FROM daily_goals dg " +
+      "LEFT JOIN daily_progress dp ON dg.goal_id = dp.goal_id " +
+      "WHERE dg.user_id = ? AND DATE(DATETIME(dp.recorded_at, 'unixepoch')) = ? " +
+      "ORDER BY dp.recorded_at DESC";
+
+    db.all(sql, [user_id, dateParam], function (err, rows) {
+      if (err) return done(err);
+      return done(null, rows);
+    });
   });
 };
 
