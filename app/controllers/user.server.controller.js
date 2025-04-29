@@ -77,11 +77,11 @@ const login = (req, res) => {
     return res.status(400).send({ error_message: error.details[0].message });
 
   users.authenticateUser(req.body.email, req.body.password, (err, id) => {
-    if (err && err.code === 404)
+    if (err && err === 404) {
       return res
         .status(401)
         .json({ error_message: "Invalid email/password supplied" });
-    if (err) {
+    } else if (err) {
       console.log("Here" + err);
       return res.sendStatus(500);
     }
