@@ -2,112 +2,72 @@ const users = require("../models/user.server.model");
 const activityModel = require("../models/activity.server.model");
 const Joi = require("joi");
 
-//CREATE ACCOUNT
-const create_account = (req, res) => {
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,30}$/;
+
+const validateUserData = (req) => {
   const schema = Joi.object({
-    first_name: Joi.string().required().min(1).max(50),
-    last_name: Joi.string().required().min(1).max(50),
+    first_name: Joi.string().min(1).max(50).required(),
+    last_name: Joi.string().min(1).max(50).required(),
     email: Joi.string().email().required(),
-    password: Joi.string()
-      .required()
-      .pattern(
-        new RegExp(
-          "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,30}$"
-        )
-      ),
+    password: Joi.string().pattern(passwordRegex).required().messages({
+      "string.pattern.base":
+        "Password must be 8-30 characters long and include at least one lowercase, one uppercase, one number, and one special character.",
+    }),
   });
-
-  const { error } = schema.validate(req.body);
-
-  if (error) {
-    return res.status(400).json({ error_message: error.details[0].message });
-  }
-
-  const user = Object.assign({}, req.body);
-
-  users.addUser(user, (err, id) => {
-    if (err) {
-      if (err.code) {
-        // Check specifically for database constraint error
-        return res.status(400).json({ error_message: "Email already in use" });
-      } else {
-        console.log(err);
-        return res.status(500).json({ error_message: "something went wrong" }); // General server error for other issues
-      }
-    } else {
-      const step_goal_data = {
-        goal_type: "step",
-        target_value: 5000,
-        recorded_at: Date.now(),
-      };
-
-      const calorie_goal_data = {
-        goal_type: "calories burned",
-        target_value: 1800,
-        recorded_at: Date.now(),
-      };
-
-      activityModel.addDailyGoal(step_goal_data, id, (err, goal_id) => {
-        if (err) return res.status(500).json({ error_message: err });
-
-        activityModel.addDailyGoal(calorie_goal_data, id, (err, goal_id) => {
-          if (err) return res.status(500).json({ error_message: err });
-          return res.status(201).json({ user_id: id });
-        });
-      });
-    }
-  });
+  return schema.validate(req.body);
 };
 
-//LOGIN
-const login = (req, res) => {
-  const schema = Joi.object({
-    email: Joi.string().email().required(),
-    password: Joi.string()
-      .required()
-      .pattern(
-        new RegExp(
-          "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,30}$"
-        )
-      ),
-  });
+const handleGoalCreation = (userId, res) => {
+  const goals = [
+    { goal_type: "step", target_value: 5000, recorded_at: Date.now() },
+    { goal_type: "calories burned", target_value: 1800, recorded_at: Date.now() },
+  ];
 
-  const { error } = schema.validate(req.body);
-  if (error)
-    return res.status(400).send({ error_message: error.details[0].message });
+  activityModel.addDailyGoal(goals[0], userId, (err) => {
+    if (err) return res.status(500).json({ error_message: err });
 
-  users.authenticateUser(req.body.email, req.body.password, (err, id) => {
-    if (err && err.code === 404)
-      return res
-        .status(401)
-        .json({ error_message: "Invalid email/password supplied" });
-    if (err) {
-      console.log("Here" + err);
-      return res.sendStatus(500);
-    }
+    activityModel.addDailyGoal(goals[1], userId, (err) => {
+      if (err) return res.status(500).json({ error_message: err });
 
-    users.get_token(id, (err, token) => {
-      console.log(err);
-      if (err) return res.sendStatus(500);
-      console.log(token);
-
-      if (token) {
-        return res.status(200).json({ user_id: id, session_token: token });
-      } else {
-        users.set_token(id, (err, token) => {
-          console.log("set token: " + err);
-          if (err) return sendStatus(500);
-          return res.status(200).json({ user_id: id, session_token: token });
-        });
-      }
+      return res.status(201).json({ user_id: userId });
     });
   });
 };
 
-//LOGOUT
-const logout = (req, res) => {
-  const token = req.get("X-Authorization");
-  if (!token) return res.status(400).send("No token provided");
+const validateLoginData = (req) => {
+  const schema = Joi.object({
+    email: Joi.string().email().required(),
+    password: Joi.string().pattern(passwordRegex).required(),
+  });
+  return schema.validate(req.body);
+};
+
+const handleToken = (userId, res) => {
+  users.get_token(userId, (err, token) => {
+    if (err) {
+      console.error("Get token error:", err);
+      return res.sendStatus(500);
+    }
+
+    if (token) {
+      return res.status(200).json({ user_id: userId, session_token: token });
+    }
+
+    users.set_token(userId, (err, newToken) => {
+      if (err) {
+        console.error("Set token error:", err);
+        return res.sendStatus(500);
+      }
+
+      return res.status(200).json({ user_id: userId, session_token: newToken });
+    });
+  });
+};
+
+const getTokenFromHeader = (req) => req.get("X-Authorization");
+
+const removeTokenAndRespond = (token, res) => {
+  if (!token) return res.status(400).json({ error_message: "No token provided" });
 
   users.removetoken(token, (err) => {
     if (err) return res.sendStatus(500);
@@ -115,29 +75,87 @@ const logout = (req, res) => {
   });
 };
 
-//DELETE ACCOUNT
-const delete_account = (req, res) => {
-  const token = req.get("X-Authorization");
-
+const getUserIdFromToken = (token, res, callback) => {
   if (!token) return res.status(401).json({ error_message: "Unauthorized" });
 
-  users.get_id_from_token(token, (err, user_id) => {
-    if (err || !user_id)
+  users.get_id_from_token(token, (err, userId) => {
+    if (err || !userId) {
       return res.status(401).json({ error_message: "Invalid token" });
+    }
+    callback(userId);
+  });
+};
 
-    users.deleteUser(user_id, (err) => {
-      if (err && err.code === 404)
-        return res.status(404).json({ error_message: "User not found" });
-      if (err) return res.sendStatus(500);
+const deleteUserAndRespond = (userId, res) => {
+  users.deleteUser(userId, (err) => {
+    if (err && err.code === 404) {
+      return res.status(404).json({ error_message: "User not found" });
+    }
+    if (err) return res.sendStatus(500);
 
-      return res.sendStatus(200);
-    });
+    return res.sendStatus(200);
+  });
+};
+
+// CREATE ACCOUNT
+const create_account = (req, res) => {
+  const { error } = validateUserData(req);
+  if (error) {
+    return res.status(400).json({ error_message: error.details[0].message });
+  }
+
+  const user = { ...req.body };
+
+  users.addUser(user, (err, userId) => {
+    if (err) {
+      const message =
+        err.code === "SQLITE_CONSTRAINT"
+          ? "Email already in use"
+          : "Something went wrong";
+      return res.status(400).json({ error_message: message });
+    }
+
+    handleGoalCreation(userId, res);
+  });
+};
+
+// LOGIN
+const login = (req, res) => {
+  const { error } = validateLoginData(req);
+  if (error) {
+    return res.status(400).json({ error_message: error.details[0].message });
+  }
+
+  users.authenticateUser(req.body.email, req.body.password, (err, userId) => {
+    if (err && err.code === 404) {
+      return res.status(401).json({ error_message: "Invalid email/password" });
+    }
+    if (err) {
+      console.error("Authentication error:", err);
+      return res.sendStatus(500);
+    }
+
+    handleToken(userId, res);
+  });
+};
+
+// LOGOUT
+const logout = (req, res) => {
+  const token = getTokenFromHeader(req);
+  removeTokenAndRespond(token, res);
+};
+
+// DELETE ACCOUNT
+const delete_account = (req, res) => {
+  const token = getTokenFromHeader(req);
+  getUserIdFromToken(token, res, (userId) => {
+    deleteUserAndRespond(userId, res);
   });
 };
 
 module.exports = {
-  create_account: create_account,
-  login: login,
-  logout: logout,
-  delete_account: delete_account,
+  create_account,
+  login,
+  logout,
+  delete_account,
 };
