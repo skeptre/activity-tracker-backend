@@ -11,8 +11,9 @@ app.use(cors());
 // server port
 const HTTP_PORT = 3333;
 
-app.listen(HTTP_PORT, () => {
+app.listen(HTTP_PORT, '0.0.0.0', () => {
   console.log("Server running on port: " + HTTP_PORT);
+  console.log("Server is listening on all interfaces (0.0.0.0)");
 });
 
 // middleware for logging
