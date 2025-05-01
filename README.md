@@ -1,4 +1,4 @@
-# Backend for Activity Tracker
+npm# Backend for Activity Tracker
 
 **Backend for our year 2 thematic project implemented with express.js and sqlite3.**
 
