@@ -33,6 +33,31 @@ let db = new sqlite3.Database(DBSOURCE, (err) => {
       }
     );
 
+    // activities table for step tracking
+    db.run(
+      `CREATE TABLE activities (
+            activity_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
+            steps INTEGER NOT NULL DEFAULT 0,
+            date DATE NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(user_id),
+            UNIQUE(user_id, date)
+        )`,
+      (err) => {
+        if (err) {
+          console.log("Activities table already created");
+        } else {
+          console.log("Activities table created");
+          
+          // Create indexes for better performance
+          db.run(`CREATE INDEX idx_activities_user_date ON activities(user_id, date)`);
+          db.run(`CREATE INDEX idx_activities_date_steps ON activities(date, steps DESC)`);
+        }
+      }
+    );
+
     // body metrics
     db.run(
       `CREATE TABLE body_metrics (

@@ -2,3 +2,24 @@
 db.sqlite
 *.sqlite
 *.sqlite3
+
+# Logs
+/logs
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+*.xml
