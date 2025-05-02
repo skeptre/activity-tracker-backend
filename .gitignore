@@ -2,3 +2,5 @@
 db.sqlite
 *.sqlite
 *.sqlite3
+logs/
+*.log
